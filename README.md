@@ -25,8 +25,384 @@ Validate the HTML and CSS code.
 Publish the website in Localhost.
 
 ## PROGRAM :
+```
+calc.html
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.calculator {
+    width: 330px;
+    padding: 25px;
+    background: #1e293b;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+h2 {
+    text-align: center;
+    color: white;
+    margin-bottom: 20px;
+}
+
+.display {
+    background: #0f172a;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    min-height: 85px;
+    text-align: right;
+}
+
+#previous {
+    color: #94a3b8;
+    font-size: 14px;
+    min-height: 20px;
+}
+
+#result {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: white;
+    text-align: right;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+button {
+    height: 55px;
+    border: none;
+    border-radius: 10px;
+    background: #334155;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #475569;
+    transform: scale(1.05);
+}
+
+.operator {
+    background: #2563eb;
+}
+
+.operator:hover {
+    background: #1d4ed8;
+}
+
+.clear {
+    background: #dc2626;
+}
+
+.clear:hover {
+    background: #b91c1c;
+}
+
+.delete {
+    background: #d97706;
+}
+
+.delete:hover {
+    background: #b45309;
+}
+
+.equal {
+    background: #16a34a;
+    grid-column: span 2;
+}
+
+.equal:hover {
+    background: #15803d;
+}
+
+@media (max-width: 400px) {
+    .calculator {
+        width: 90%;
+        padding: 18px;
+    }
+}
+
+calc.js
+
+let expression = "";
+let justCalculated = false;
+
+const result = document.getElementById("result");
+const previous = document.getElementById("previous");
+
+// Display numbers
+function appendNumber(number) {
+    if (justCalculated) {
+        expression = "";
+        justCalculated = false;
+    }
+
+    expression += number;
+    updateDisplay();
+}
+
+// Display operators
+function appendOperator(operator) {
+    if (justCalculated) {
+        justCalculated = false;
+    }
+
+    if (expression === "" && operator !== "-") return;
+
+    if (/[-+*/%]$/.test(expression)) {
+        expression = expression.slice(0, -1);
+    }
+
+    expression += operator;
+    updateDisplay();
+}
+
+// Add decimal point
+function appendDecimal() {
+    if (justCalculated) {
+        expression = "";
+        justCalculated = false;
+    }
+
+    const currentNumber = expression.split(/[-+*/%]/).pop();
+
+    if (!currentNumber.includes(".")) {
+        expression += currentNumber === "" ? "0." : ".";
+    }
+
+    updateDisplay();
+}
+
+// Update calculator screen
+function updateDisplay() {
+    result.value = expression || "0";
+}
+
+// Clear calculator
+function clearDisplay() {
+    expression = "";
+    previous.textContent = "";
+    justCalculated = false;
+    updateDisplay();
+}
+
+// Delete last character
+function deleteLast() {
+    if (justCalculated) {
+        clearDisplay();
+        return;
+    }
+
+    expression = expression.slice(0, -1);
+    updateDisplay();
+}
+
+// Calculate result
+function calculate() {
+    if (expression === "") return;
+
+    try {
+        if (!/^[0-9+\-*/%.() ]+$/.test(expression)) {
+            throw new Error("Invalid Input");
+        }
+
+        if (/[-+*/%.]$/.test(expression)) {
+            throw new Error("Invalid Input");
+        }
+
+        const answer = Function(
+            '"use strict"; return (' + expression + ')'
+        )();
+
+        if (!Number.isFinite(answer)) {
+            throw new Error("Cannot divide by 0");
+        }
+
+        previous.textContent = expression + " =";
+
+        expression = String(
+            Number.parseFloat(answer.toPrecision(12))
+        );
+
+        result.value = expression;
+        justCalculated = true;
+
+    } catch (error) {
+        result.value = error.message === "Cannot divide by 0"
+            ? "Cannot divide by 0"
+            : "Invalid Input";
+
+        expression = "";
+        justCalculated = true;
+    }
+}
+
+// Keyboard support
+document.addEventListener("keydown", function (event) {
+    const key = event.key;
+
+    if (/^[0-9]$/.test(key)) {
+        appendNumber(key);
+    } 
+    else if (["+", "-", "*", "/", "%"].includes(key)) {
+        appendOperator(key);
+    } 
+    else if (key === ".") {
+        appendDecimal();
+    } 
+    else if (key === "Enter" || key === "=") {
+        calculate();
+    } 
+    else if (key === "Backspace") {
+        deleteLast();
+    } 
+    else if (key === "Escape") {
+        clearDisplay();
+    }
+});
+
+calc.css
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.calculator {
+    width: 330px;
+    padding: 25px;
+    background: #1e293b;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+h2 {
+    text-align: center;
+    color: white;
+    margin-bottom: 20px;
+}
+
+.display {
+    background: #0f172a;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    min-height: 85px;
+    text-align: right;
+}
+
+#previous {
+    color: #94a3b8;
+    font-size: 14px;
+    min-height: 20px;
+}
+
+#result {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: white;
+    text-align: right;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+button {
+    height: 55px;
+    border: none;
+    border-radius: 10px;
+    background: #334155;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #475569;
+    transform: scale(1.05);
+}
+
+.operator {
+    background: #2563eb;
+}
+
+.operator:hover {
+    background: #1d4ed8;
+}
+
+.clear {
+    background: #dc2626;
+}
+
+.clear:hover {
+    background: #b91c1c;
+}
+
+.delete {
+    background: #d97706;
+}
+
+.delete:hover {
+    background: #b45309;
+}
+
+.equal {
+    background: #16a34a;
+    grid-column: span 2;
+}
+
+.equal:hover {
+    background: #15803d;
+}
+
+@media (max-width: 400px) {
+    .calculator {
+        width: 90%;
+        padding: 18px;
+    }
+}
+```
 ## OUTPUT:
+<img width="1600" height="810" alt="WhatsApp Image 2026-12-10 at 6 35 15 PM" src="https://github.com/user-attachments/assets/64e0fa63-8645-405f-aee7-e68a9d2dbd80" />
 
 ## RESULT:
 The program for designing a standard calculator using HTML, CSS and JavaScript is executed successfully.
